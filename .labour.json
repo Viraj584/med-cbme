@@ -1,0 +1,11 @@
+{
+  "runner": "auto",
+  "gemini": {
+    "defaultModel": "flash_lite",
+    "repairModel": "flash"
+  },
+  "opencode": {
+    "model": "google/gemini-2.5-flash-lite",
+    "agent": ""
+  }
+}

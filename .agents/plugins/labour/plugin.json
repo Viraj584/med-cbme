@@ -1,0 +1,17 @@
+{
+  "name": "labour",
+  "displayName": "Labour (Low-Model Delegation)",
+  "version": "1.0.0",
+  "description": "Save high-tier model tokens by delegating boilerplate implementation, test/lint repair loops, git commits, documentation, and release automation to Gemini Low (flash_lite/flash) or OpenCode.",
+  "author": {
+    "name": "Rushabh Patil"
+  },
+  "homepage": "https://github.com/rushabhp-droid/labour#readme",
+  "repository": "https://github.com/rushabhp-droid/labour",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Delegate boilerplate implementation from my spec using labour-implement",
+    "Stage changes and create a conventional commit using labour-commit",
+    "Prepare a release bump, changelog update, and tag using labour-release"
+  ]
+}

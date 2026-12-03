@@ -1,0 +1,19 @@
+{
+  "trained_at": "2026-12-03T15:08:40.128171+00:00",
+  "model_version": "medcbme-hybrid-v1.0",
+  "samples": 630,
+  "train_samples": 504,
+  "test_samples": 126,
+  "mae": 1.7294,
+  "accuracy": 0.9921,
+  "f1_macro": 0.9932,
+  "branches_covered": [
+    "obgyn",
+    "neurosurgery",
+    "medicine",
+    "paediatrics",
+    "ent",
+    "ophthalmology",
+    "orthopaedics"
+  ]
+}
