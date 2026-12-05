@@ -10,11 +10,101 @@ services:
       - "5432:5432"
     volumes:
       - medcbme_pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U medcbme"]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: medcbme-redis
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - medcbme_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  ml-service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: medcbme-ml
+    environment:
+      DATABASE_URL: postgresql+psycopg://medcbme:medcbme_pass@postgres:5432/medcbme
+      APP_ENC_KEY: ${APP_ENC_KEY:-MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
+      CORS_ORIGINS: http://localhost:5173,http://localhost:3000
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  backend-rust:
+    build:
+      context: ./backend-rust
+      dockerfile: Dockerfile
+    container_name: medcbme-rust
+    environment:
+      RUST_LOG: info,medcbme_rust=debug
+      BIND_ADDR: 0.0.0.0:8081
+      DATABASE_URL: postgres://medcbme:medcbme_pass@postgres:5432/medcbme
+      REDIS_URL: redis://redis:6379
+      ML_SERVICE_URL: http://ml-service:8000
+      JWT_SECRET: ${JWT_SECRET:-medcbme-dev-jwt-secret-change-in-prod-32bytes}
+      APP_ENC_KEY: ${APP_ENC_KEY:-MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
+      ED25519_SEED_HEX: ${ED25519_SEED_HEX:-0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20}
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  backend-spring:
+    build:
+      context: ./backend-spring
+      dockerfile: Dockerfile
+    container_name: medcbme-spring
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/medcbme
+      SPRING_DATASOURCE_USERNAME: medcbme
+      SPRING_DATASOURCE_PASSWORD: medcbme_pass
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      MEDCBME_JWT_SECRET: ${JWT_SECRET:-medcbme-dev-jwt-secret-change-in-prod-32bytes}
+      MEDCBME_RUST_URL: http://backend-rust:8081
+      MEDCBME_ML_URL: http://ml-service:8000
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web-admin:
+    build:
+      context: ./web-admin
+      dockerfile: Dockerfile
+    container_name: medcbme-web-admin
+    environment:
+      VITE_SPRING_API_URL: http://localhost:8080
+      VITE_RUST_API_URL: http://localhost:8081
+      VITE_ML_API_URL: http://localhost:8000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend-spring
+      - backend-rust
 
 volumes:
   medcbme_pgdata:
+  medcbme_redisdata:

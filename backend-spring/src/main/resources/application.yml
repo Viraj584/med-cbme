@@ -1,0 +1,27 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: medcbme-spring
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/medcbme}
+    username: ${SPRING_DATASOURCE_USERNAME:medcbme}
+    password: ${SPRING_DATASOURCE_PASSWORD:medcbme_pass}
+    driver-class-name: org.postgresql.Driver
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+  cache:
+    type: redis
+
+medcbme:
+  jwt:
+    secret: ${MEDCBME_JWT_SECRET:medcbme-dev-jwt-secret-change-in-prod-32bytes}
+    expiration-seconds: ${MEDCBME_JWT_EXPIRATION_SECONDS:86400}
+  services:
+    rust-url: ${MEDCBME_RUST_URL:http://localhost:8081}
+    ml-url: ${MEDCBME_ML_URL:http://localhost:8000}
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:3000}

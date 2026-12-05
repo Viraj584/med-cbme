@@ -10,11 +10,24 @@ __pycache__/
 backend/*.db
 backend/app/ml/artifacts/*.joblib
 
-# Node / Next.js
+# Node / Next.js / Vite
 frontend/node_modules/
 frontend/.next/
 frontend/out/
+web-admin/node_modules/
+web-admin/dist/
 *.tsbuildinfo
+
+# Rust
+backend-rust/target/
+
+# Java / Spring Boot / Android Gradle
+backend-spring/.gradle/
+backend-spring/build/
+mobile-android/.gradle/
+mobile-android/build/
+mobile-android/app/build/
+mobile-android/local.properties
 
 # OS / Editor
 .DS_Store
